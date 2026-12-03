@@ -149,3 +149,7 @@
     @apply bg-muted-foreground/15 hover:bg-muted-foreground/25;
   }
 }
+
+.dark .bn-block-content[data-content-type="codeBlock"] > div > select > option {
+  color: #fff;
+}
