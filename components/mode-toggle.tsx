@@ -19,15 +19,15 @@ export function ModeToggle() {
       <DropdownMenuTrigger asChild>
         <Button
           variant="outline"
-          size="icon"
+          size="icon-sm"
           className="cursor-pointer text-xs text-muted-foreground"
         >
           {theme === "system" ? (
-            <MonitorSmartphone className="h-[1.2rem] w-[1.2rem]" />
+            <MonitorSmartphone className="size-4" />
           ) : (
             <>
-              <Sun className="h-[1.2rem] w-[1.2rem] scale-100 rotate-0 transition-all dark:scale-0 dark:-rotate-90" />
-              <Moon className="absolute h-[1.2rem] w-[1.2rem] scale-0 rotate-90 transition-all dark:scale-100 dark:rotate-0" />
+              <Sun className="size-4 scale-100 rotate-0 transition-all dark:scale-0 dark:-rotate-90" />
+              <Moon className="absolute size-4 scale-0 rotate-90 transition-all dark:scale-100 dark:rotate-0" />
             </>
           )}
           <span className="sr-only">Toggle theme</span>
@@ -35,12 +35,15 @@ export function ModeToggle() {
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end">
         <DropdownMenuItem onClick={() => setTheme("light")}>
+          <Sun className="size-4 shrink-0" />
           Light
         </DropdownMenuItem>
         <DropdownMenuItem onClick={() => setTheme("dark")}>
+          <Moon className="size-4 shrink-0" />
           Dark
         </DropdownMenuItem>
         <DropdownMenuItem onClick={() => setTheme("system")}>
+          <MonitorSmartphone className="size-4 shrink-0" />
           System
         </DropdownMenuItem>
       </DropdownMenuContent>

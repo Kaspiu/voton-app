@@ -135,9 +135,11 @@ export const SearchCommand = () => {
                 keywords={[page.title, path]}
               >
                 {page.icon ? (
-                  <div>{page.icon}</div>
+                  <div className="flex size-4 shrink-0 items-center justify-center text-base">
+                    {page.icon}
+                  </div>
                 ) : (
-                  <FileText className="h-4 w-4" />
+                  <FileText className="size-4 shrink-0" />
                 )}
                 <span className="flex flex-col">
                   <span className="text-sm font-medium">{page.title}</span>

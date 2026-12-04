@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
-import { FileText, Folder as FolderIcon } from "lucide-react";
+import { FileText, Folder as FolderIcon, FolderOpen } from "lucide-react";
 
 import { SidebarItem } from "@/components/sidebar-item";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -125,9 +125,7 @@ export const DocumentsList = ({
       document.getElementById(`folder-trigger-${id}`)?.focus();
     }
 
-    setMountedFolders((prev) =>
-      prev[id] ? prev : { ...prev, [id]: true },
-    );
+    setMountedFolders((prev) => (prev[id] ? prev : { ...prev, [id]: true }));
     setIsExpanded((prev) => {
       const newValue = !prev[id];
       saveExpandedState(id, newValue);
@@ -188,10 +186,10 @@ export const DocumentsList = ({
     return (
       <>
         {expandLevel === 0 ? (
-          <div className="py-2">
+          <div>
             <div
               style={{ paddingLeft }}
-              className="mb-3 flex h-5 items-center gap-2"
+              className="flex h-8 items-center gap-2 py-1"
             >
               <Skeleton className="h-4 w-10 rounded-sm" />
               <Skeleton className="h-4 w-24 rounded-sm" />
@@ -199,7 +197,7 @@ export const DocumentsList = ({
 
             <div
               style={{ paddingLeft }}
-              className="flex h-5 items-center gap-2"
+              className="flex h-8 items-center gap-2 py-1"
             >
               <Skeleton className="size-4 rounded-sm" />
               <Skeleton className="h-4 w-24 rounded-sm" />
@@ -246,7 +244,13 @@ export const DocumentsList = ({
             id={doc.id}
             parentId={doc.parentFolder}
             label={doc.title}
-            icon={doc.type === "folder" ? FolderIcon : FileText}
+            icon={
+              doc.type === "folder"
+                ? isExpanded[doc.id]
+                  ? FolderOpen
+                  : FolderIcon
+                : FileText
+            }
             documentIcon={doc.type === "page" ? doc.icon : undefined}
             color={doc.type === "folder" ? doc.color : undefined}
             isActive={params.documentId === doc.id}
@@ -276,7 +280,8 @@ export const DocumentsList = ({
                   event.target !== event.currentTarget ||
                   event.propertyName !== "height" ||
                   isExpanded[doc.id]
-                ) return;
+                )
+                  return;
 
                 setMountedFolders((prev) => {
                   if (!prev[doc.id]) return prev;

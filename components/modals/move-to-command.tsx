@@ -1,6 +1,6 @@
 "use client";
 
-import { Folder as FolderIcon, Trash } from "lucide-react";
+import { Folder as FolderIcon, FolderMinus } from "lucide-react";
 import { useEffect, useState } from "react";
 
 import {
@@ -102,12 +102,10 @@ export const MoveToCommand = () => {
             <CommandItem
               onSelect={onRemove}
               value="remove-from-folder"
-              className="data-[selected=true]:bg-destructive/20 dark:data-[selected=true]:bg-destructive/30"
+              className="text-primary data-[selected=true]:text-primary"
             >
-              <Trash className="h-4 w-4 text-destructive" />
-              <span className="font-medium text-destructive">
-                Remove from folder
-              </span>
+              <FolderMinus className="size-4 shrink-0 text-primary" />
+              <span className="font-medium">Remove from folder</span>
             </CommandItem>
           )}
           {filteredFolders.map((folder) => (
@@ -119,7 +117,7 @@ export const MoveToCommand = () => {
             >
               <FolderIcon
                 className={cn(
-                  "h-4 w-4",
+                  "size-4 shrink-0",
                   folder.color && `text-${folder.color}-500`,
                 )}
               />

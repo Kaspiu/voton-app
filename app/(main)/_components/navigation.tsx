@@ -5,12 +5,12 @@ import { useParams, usePathname, useRouter } from "next/navigation";
 import Link from "next/link";
 import {
   ChevronRight,
-  ChevronsLeft,
-  CircleFadingPlus,
   FilePlus,
   FolderPlus,
   Keyboard,
-  Menu,
+  PanelLeftClose,
+  PanelLeftOpen,
+  Plus,
   Search,
   Settings,
 } from "lucide-react";
@@ -19,6 +19,7 @@ import { useMediaQuery } from "usehooks-ts";
 
 import { Logo } from "@/components/logo";
 import { SidebarItem } from "@/components/sidebar-item";
+import { ScrollArea } from "@/components/ui/scroll-area";
 import { useSearch } from "@/hooks/use-search";
 import { useFocusMode } from "@/hooks/use-focus-mode";
 import { useSettings } from "@/hooks/use-settings";
@@ -62,33 +63,50 @@ const Navigation = () => {
   const sidebarRef = useRef<HTMLElement>(null);
   const navbarRef = useRef<HTMLDivElement>(null);
   const createMenuRef = useRef<HTMLDetailsElement>(null);
-  const documentsScrollRef = useRef<HTMLDivElement>(null);
-  const documentsContentRef = useRef<HTMLDivElement>(null);
   const isFocusCollapsed = useRef(false);
 
+  const [scrollElement, setScrollElement] = useState<HTMLDivElement | null>(
+    null,
+  );
+  const [contentElement, setContentElement] = useState<HTMLDivElement | null>(
+    null,
+  );
   const [isResetting, setIsResetting] = useState(false);
   const [isDocumentFound, setIsDocumentFound] = useState(true);
-  const [hasDocumentsOverflow, setHasDocumentsOverflow] = useState(false);
+  const [scrollFade, setScrollFade] = useState({ top: false, bottom: false });
 
-  // Keeps both borders visible only while the documents list needs scrolling.
+  // Updates top and bottom scroll fade visibility as the list scrolls or resizes.
   useEffect(() => {
-    const scrollElement = documentsScrollRef.current;
-    const contentElement = documentsContentRef.current;
     if (!scrollElement || !contentElement) return;
 
-    const resizeObserver = new ResizeObserver(() => {
-      setHasDocumentsOverflow(
+    const updateScrollFade = () => {
+      const hasOverflow =
         scrollElement.clientHeight > 0 &&
-          scrollElement.clientWidth > 0 &&
-          scrollElement.scrollHeight > scrollElement.clientHeight,
-      );
-    });
+        scrollElement.clientWidth > 0 &&
+        scrollElement.scrollHeight > scrollElement.clientHeight + 1;
+      const top = hasOverflow && scrollElement.scrollTop > 1;
+      const bottom =
+        hasOverflow &&
+        scrollElement.scrollTop + scrollElement.clientHeight <
+          scrollElement.scrollHeight - 1;
 
+      setScrollFade((prev) =>
+        prev.top === top && prev.bottom === bottom ? prev : { top, bottom },
+      );
+    };
+
+    const resizeObserver = new ResizeObserver(updateScrollFade);
     resizeObserver.observe(scrollElement);
     resizeObserver.observe(contentElement);
+    scrollElement.addEventListener("scroll", updateScrollFade, {
+      passive: true,
+    });
 
-    return () => resizeObserver.disconnect();
-  }, []);
+    return () => {
+      resizeObserver.disconnect();
+      scrollElement.removeEventListener("scroll", updateScrollFade);
+    };
+  }, [scrollElement, contentElement]);
 
   // Mobile navigation overlays the workspace; only desktop navigation offsets the navbar.
   const applySidebarStyles = useCallback(
@@ -129,6 +147,14 @@ const Navigation = () => {
 
     setTimeout(() => setIsResetting(false), 300);
   }, [isMobile, onExpand, applySidebarStyles]);
+
+  const toggleSidebar = useCallback(() => {
+    if (isCollapsed) {
+      resetSidebarWidth();
+    } else {
+      collapseSidebar();
+    }
+  }, [isCollapsed, resetSidebarWidth, collapseSidebar]);
 
   // Starts the resize drag and registers scoped move/up listeners that clean up after themselves.
   const handleSidebarResize = useCallback(
@@ -255,11 +281,7 @@ const Navigation = () => {
 
       if (e.key === SIDEBAR_TOGGLE_KEY && (e.ctrlKey || e.metaKey)) {
         e.preventDefault();
-        if (isCollapsed) {
-          resetSidebarWidth();
-        } else {
-          collapseSidebar();
-        }
+        toggleSidebar();
       }
       if (
         (e.key.toLowerCase() === NEW_PAGE_KEY || e.code === "KeyP") &&
@@ -292,14 +314,7 @@ const Navigation = () => {
 
     document.addEventListener("keydown", handleKeyDown);
     return () => document.removeEventListener("keydown", handleKeyDown);
-  }, [
-    isCollapsed,
-    collapseSidebar,
-    resetSidebarWidth,
-    onCreatePage,
-    onCreateFolder,
-    toggleFocusMode,
-  ]);
+  }, [toggleSidebar, onCreatePage, onCreateFolder, toggleFocusMode]);
 
   return (
     <>
@@ -307,49 +322,52 @@ const Navigation = () => {
         ref={sidebarRef}
         inert={isCollapsed}
         className={cn(
-          "group/aside relative z-[55] flex h-full w-72 shrink-0 flex-col bg-secondary text-muted-foreground [@media(width<=1024px)]:fixed [@media(width<=1024px)]:top-0 [@media(width<=1024px)]:left-0",
+          "relative z-[55] flex h-full w-72 shrink-0 flex-col bg-secondary text-muted-foreground [@media(width<=1024px)]:fixed [@media(width<=1024px)]:top-0 [@media(width<=1024px)]:left-0",
           isResetting && "transition-all duration-200",
           isMobile && "w-0",
         )}
       >
         <div className="flex min-h-0 flex-1 flex-col overflow-hidden">
-          <div className="flex items-center justify-between px-3 pt-4">
+          <div className="flex items-center justify-between p-3">
             <Link href="/documents" className="shrink-0 select-none">
               <Logo size="sm" className="text-primary" />
             </Link>
-            <div
-              onClick={collapseSidebar}
-              role="button"
-              tabIndex={0}
-              onKeyDown={handleButtonKeyDown}
-              aria-label="Collapse sidebar"
-              className="flex cursor-pointer items-center justify-center rounded-md p-[3px] transition-all hover:bg-muted-foreground/10"
-            >
-              <ChevronsLeft className="h-6 w-6" />
+            <div className="flex items-center gap-2">
+              <div
+                onClick={onSearchOpen}
+                role="button"
+                tabIndex={0}
+                onKeyDown={handleButtonKeyDown}
+                aria-label="Search"
+                className="flex cursor-pointer items-center justify-center rounded-md p-[7px] transition-all hover:bg-muted-foreground/10"
+              >
+                <Search className="size-4 shrink-0" />
+              </div>
+              {isMobile && (
+                <div
+                  onClick={collapseSidebar}
+                  role="button"
+                  tabIndex={0}
+                  onKeyDown={handleButtonKeyDown}
+                  aria-label="Collapse sidebar"
+                  className="flex cursor-pointer items-center justify-center rounded-md p-[7px] transition-all hover:bg-muted-foreground/10"
+                >
+                  <PanelLeftClose className="size-4 shrink-0" />
+                </div>
+              )}
             </div>
           </div>
 
-          <div className="flex w-full flex-col py-4">
-            <SidebarItem
-              onClick={onSearchOpen}
-              icon={Search}
-              label="Search"
-              isSearch
-            />
-            <SidebarItem
-              onClick={onSettingsOpen}
-              icon={Settings}
-              label="Settings"
-            />
+          <div className="flex w-full flex-col pt-1 pb-2">
             <details
               ref={createMenuRef}
               className="group [interpolate-size:allow-keywords] [&::details-content]:h-0 [&::details-content]:overflow-hidden [&::details-content]:transition-all [&::details-content]:[transition-behavior:allow-discrete] open:[&::details-content]:h-auto"
             >
-              <summary className="mx-1 flex h-8 cursor-pointer list-none items-center rounded-sm py-1 text-sm font-medium transition-all hover:bg-muted-foreground/10">
-                <CircleFadingPlus className="ml-3.5 mr-2 size-4 shrink-0" />
+              <summary className="mx-1 flex h-8 cursor-pointer list-none items-center rounded-sm py-1 text-sm font-medium transition-all hover:bg-muted-foreground/10 group-open:bg-muted-foreground/10">
+                <Plus className="ml-3.5 mr-2 size-4 shrink-0" />
                 <span className="mr-2 truncate">Create</span>
                 <ChevronRight
-                  className="ml-auto mr-2 size-4 shrink-0 transition-all group-open:rotate-90"
+                  className="ml-auto mr-[15px] size-4 shrink-0 transition-all group-open:rotate-90"
                   aria-hidden="true"
                 />
               </summary>
@@ -357,36 +375,52 @@ const Navigation = () => {
                 onClick={onCreatePage}
                 icon={FilePlus}
                 label="New page"
-                expandLevel={1}
               />
               <SidebarItem
                 onClick={onCreateFolder}
                 icon={FolderPlus}
                 label="New folder"
-                expandLevel={1}
               />
             </details>
           </div>
 
-          <p className="pl-4.5 pr-3 text-sm font-semibold text-muted-foreground/50">
-            Workspace
-          </p>
+          <div className="relative min-h-0 flex-1">
+            <div
+              aria-hidden="true"
+              className={cn(
+                "pointer-events-none absolute top-0 left-0 right-0 z-10 h-6 bg-gradient-to-b from-secondary to-transparent transition-all",
+                scrollFade.top ? "opacity-100" : "opacity-0",
+              )}
+            />
 
-          <div
-            ref={documentsScrollRef}
-            className={cn(
-              "doc-list-scroll mt-2 min-h-0 flex-1 overflow-y-auto border-y border-transparent",
-              hasDocumentsOverflow
-                ? "border-muted-foreground/15"
-                : "border-b-muted-foreground/10",
-            )}
-          >
-            <div ref={documentsContentRef}>
-              <DocumentsList />
-            </div>
+            <ScrollArea
+              type="scroll"
+              viewportRef={setScrollElement}
+              className="h-full"
+            >
+              <div ref={setContentElement} className="py-2">
+                <p className="mb-2 pl-4.5 pr-3 text-sm font-semibold text-muted-foreground/50">
+                  Workspace
+                </p>
+                <DocumentsList />
+              </div>
+            </ScrollArea>
+
+            <div
+              aria-hidden="true"
+              className={cn(
+                "pointer-events-none absolute bottom-0 left-0 right-0 z-10 h-6 bg-gradient-to-t from-secondary to-transparent transition-all",
+                scrollFade.bottom ? "opacity-100" : "opacity-0",
+              )}
+            />
           </div>
 
-          <div className="py-2">
+          <div className="pt-2 pb-3">
+            <SidebarItem
+              onClick={onSettingsOpen}
+              icon={Settings}
+              label="Settings"
+            />
             <SidebarItem
               onClick={onShortcutsOpen}
               icon={Keyboard}
@@ -405,7 +439,7 @@ const Navigation = () => {
               resetSidebarWidth();
             }}
             onMouseDown={handleSidebarResize}
-            className="absolute top-0 left-full h-full w-[3px] cursor-ew-resize bg-muted-foreground/15 opacity-0 transition-all group-hover/aside:opacity-100"
+            className="absolute top-0 right-0 z-30 h-full w-1 cursor-ew-resize border-r border-border transition-all hover:border-r-2 hover:border-muted-foreground/50"
           />
         )}
       </aside>
@@ -427,22 +461,26 @@ const Navigation = () => {
         {documentId && isDocumentFound ? (
           <Navbar
             isCollapsed={isMobile || isCollapsed}
-            onResetWidth={resetSidebarWidth}
+            onToggleSidebar={toggleSidebar}
           />
         ) : (
-          <nav className="w-full p-4">
-            {(isMobile || isCollapsed) && (
-              <div
-                onClick={resetSidebarWidth}
-                role="button"
-                tabIndex={0}
-                onKeyDown={handleButtonKeyDown}
-                aria-label="Expand sidebar"
-                className="flex h-fit w-fit cursor-pointer items-center justify-center rounded-md p-[3px] text-muted-foreground transition-all hover:bg-muted-foreground/10"
-              >
-                <Menu className="h-6 w-6" />
-              </div>
-            )}
+          <nav className="w-full p-3">
+            <div
+              onClick={toggleSidebar}
+              role="button"
+              tabIndex={0}
+              onKeyDown={handleButtonKeyDown}
+              aria-label={
+                isMobile || isCollapsed ? "Expand sidebar" : "Collapse sidebar"
+              }
+              className="flex h-fit w-fit cursor-pointer items-center justify-center rounded-md p-[7px] text-muted-foreground transition-all hover:bg-muted-foreground/10"
+            >
+              {isMobile || isCollapsed ? (
+                <PanelLeftOpen className="size-4 shrink-0" />
+              ) : (
+                <PanelLeftClose className="size-4 shrink-0" />
+              )}
+            </div>
           </nav>
         )}
       </div>

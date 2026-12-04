@@ -144,10 +144,6 @@
   ::-webkit-scrollbar-thumb {
     @apply bg-muted-foreground/25 rounded-full border border-transparent bg-clip-padding hover:bg-muted-foreground/35;
   }
-
-  .doc-list-scroll::-webkit-scrollbar-thumb {
-    @apply bg-muted-foreground/15 hover:bg-muted-foreground/25;
-  }
 }
 
 .dark .bn-block-content[data-content-type="codeBlock"] > div > select > option {

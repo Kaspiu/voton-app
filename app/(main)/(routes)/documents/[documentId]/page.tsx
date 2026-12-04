@@ -14,7 +14,7 @@ import { Page } from "@/lib/database/types";
 const Editor = dynamic(() => import("@/components/editor"), { ssr: false });
 
 const DocumentSkeleton = () => (
-  <div className="mt-[62px]">
+  <div className="mt-[54px]">
     <Skeleton className="h-[15vh] w-full" />
     <div className="mt-17 max-w-5xl space-y-4 pl-21">
       <Skeleton className="mb-15 h-14 w-1/4" />

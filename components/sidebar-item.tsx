@@ -4,16 +4,16 @@ import { useRef, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
 import {
   ChevronRight,
-  CornerUpRight,
   Copy,
   Ellipsis,
   FilePlus,
   FolderPlus,
+  FolderTree,
   LucideIcon,
-  Palette,
-  Pen,
   Pin,
   PinOff,
+  SwatchBook,
+  TextCursorInput,
   Trash,
 } from "lucide-react";
 import { toast } from "sonner";
@@ -32,7 +32,6 @@ import {
   DropdownMenuSubTrigger,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { useIsMac } from "@/hooks/use-is-mac";
 import { useMoveTo } from "@/hooks/use-move-to";
 import {
   addFolder,
@@ -66,7 +65,6 @@ interface SidebarItemProps {
   icon: LucideIcon;
   label: string;
   color?: string;
-  isSearch?: boolean;
   type?: "page" | "folder";
 }
 
@@ -84,7 +82,6 @@ export const SidebarItem = ({
   icon: Icon,
   label,
   color,
-  isSearch,
   type = "page",
 }: SidebarItemProps) => {
   const router = useRouter();
@@ -92,7 +89,6 @@ export const SidebarItem = ({
   const inputRef = useRef<HTMLInputElement>(null);
   const [title, setTitle] = useState(label || "Untitled");
   const [isEditing, setIsEditing] = useState(false);
-  const isMac = useIsMac();
   const onMoveToOpen = useMoveTo((state) => state.onOpen);
 
   // Prevents the dropdown from auto-focusing the trigger after rename input closes.
@@ -230,7 +226,9 @@ export const SidebarItem = ({
     <div
       id={id && type === "folder" ? `folder-trigger-${id}` : undefined}
       aria-expanded={id && type === "folder" ? !!isExpanded : undefined}
-      aria-controls={id && type === "folder" ? `folder-children-${id}` : undefined}
+      aria-controls={
+        id && type === "folder" ? `folder-children-${id}` : undefined
+      }
       onClick={onClick}
       role="button"
       tabIndex={0}
@@ -284,20 +282,8 @@ export const SidebarItem = ({
         <Pin className="mr-2 size-3 shrink-0 rotate-45 text-muted-foreground/50" />
       )}
 
-      {isSearch && (
-        <div className="pointer-events-none ml-auto mr-2 flex select-none items-center gap-1 text-xs font-medium">
-          <kbd className="flex h-5 items-center justify-center rounded-sm border border-muted-foreground/10 bg-secondary px-2 font-mono">
-            {isMac ? "⌘" : "Ctrl"}
-          </kbd>
-          <span>+</span>
-          <kbd className="flex h-5 items-center justify-center rounded-sm border border-muted-foreground/10 bg-secondary px-2 font-mono">
-            K
-          </kbd>
-        </div>
-      )}
-
       {!!id && (
-        <div className="ml-auto mr-2">
+        <div className="ml-auto mr-[11px]">
           <DropdownMenu>
             <DropdownMenuTrigger onClick={(e) => e.stopPropagation()} asChild>
               <button
@@ -321,12 +307,12 @@ export const SidebarItem = ({
                 <>
                   <DropdownMenuItem onSelect={onCreatePage}>
                     <FilePlus className="h-4 w-4 shrink-0" />
-                    New page here
+                    New page
                   </DropdownMenuItem>
 
                   <DropdownMenuItem onSelect={onCreateFolder}>
                     <FolderPlus className="h-4 w-4 shrink-0" />
-                    New folder here
+                    New folder
                   </DropdownMenuItem>
 
                   <DropdownMenuSeparator />
@@ -334,7 +320,7 @@ export const SidebarItem = ({
               )}
 
               <DropdownMenuItem onSelect={enableInput}>
-                <Pen className="h-4 w-4 shrink-0" />
+                <TextCursorInput className="h-4 w-4 shrink-0" />
                 Rename
               </DropdownMenuItem>
 
@@ -348,7 +334,7 @@ export const SidebarItem = ({
               {type === "folder" && (
                 <DropdownMenuSub>
                   <DropdownMenuSubTrigger>
-                    <Palette className="h-4 w-4 shrink-0" />
+                    <SwatchBook className="h-4 w-4 shrink-0" />
                     Colors
                   </DropdownMenuSubTrigger>
                   <DropdownMenuPortal>
@@ -425,7 +411,7 @@ export const SidebarItem = ({
                   onMoveToOpen({ id, type, parentId });
                 }}
               >
-                <CornerUpRight className="h-4 w-4 shrink-0" />
+                <FolderTree className="h-4 w-4 shrink-0" />
                 Move to
               </DropdownMenuItem>
 

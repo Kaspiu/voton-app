@@ -5,10 +5,11 @@ import { useParams, useRouter } from "next/navigation";
 import {
   Clock,
   Copy,
-  Download,
   Ellipsis,
+  FileDown,
+  PanelLeftClose,
+  PanelLeftOpen,
   TextInitial,
-  Menu,
   Trash,
   X,
 } from "lucide-react";
@@ -68,10 +69,10 @@ const formatDate = (timestamp: number): string => {
 
 interface NavbarProps {
   isCollapsed: boolean;
-  onResetWidth: () => void;
+  onToggleSidebar: () => void;
 }
 
-export const Navbar = ({ isCollapsed, onResetWidth }: NavbarProps) => {
+export const Navbar = ({ isCollapsed, onToggleSidebar }: NavbarProps) => {
   const router = useRouter();
   const params = useParams();
   const documentId = params.documentId as string;
@@ -155,19 +156,21 @@ export const Navbar = ({ isCollapsed, onResetWidth }: NavbarProps) => {
   };
 
   return (
-    <nav className="flex w-full items-center gap-4 bg-background p-4 dark:bg-[#1F1F1F]">
-      {isCollapsed && (
-        <div
-          onClick={onResetWidth}
-          role="button"
-          tabIndex={0}
-          onKeyDown={handleButtonKeyDown}
-          aria-label="Expand sidebar"
-          className="h-fit w-fit cursor-pointer rounded-md p-[3px] text-muted-foreground transition-all hover:bg-muted-foreground/10"
-        >
-          <Menu className="h-6 w-6 shrink-0" />
-        </div>
-      )}
+    <nav className="flex w-full items-center gap-3 bg-background p-3 dark:bg-[#1F1F1F]">
+      <div
+        onClick={onToggleSidebar}
+        role="button"
+        tabIndex={0}
+        onKeyDown={handleButtonKeyDown}
+        aria-label={isCollapsed ? "Expand sidebar" : "Collapse sidebar"}
+        className="h-fit w-fit cursor-pointer rounded-md p-[7px] text-muted-foreground transition-all hover:bg-muted-foreground/10"
+      >
+        {isCollapsed ? (
+          <PanelLeftOpen className="size-4 shrink-0" />
+        ) : (
+          <PanelLeftClose className="size-4 shrink-0" />
+        )}
+      </div>
       <div className="flex h-[30px] min-w-0 flex-1 items-center justify-between gap-4">
         {title === undefined ? (
           <Skeleton className="h-6 w-17" />
@@ -191,7 +194,7 @@ export const Navbar = ({ isCollapsed, onResetWidth }: NavbarProps) => {
                       aria-label="Page dates"
                       className="h-fit w-fit cursor-pointer rounded-md p-[7px] text-muted-foreground transition-all hover:bg-muted-foreground/10 data-[state=open]:bg-muted-foreground/10"
                     >
-                      <Clock className="h-4 w-4 shrink-0" />
+                      <Clock className="size-4 shrink-0" />
                     </div>
                   </DropdownMenuTrigger>
                   <DropdownMenuContent
@@ -214,7 +217,7 @@ export const Navbar = ({ isCollapsed, onResetWidth }: NavbarProps) => {
                     aria-label="Word and character counts"
                     className="h-fit w-fit cursor-pointer rounded-md p-[7px] text-muted-foreground transition-all hover:bg-muted-foreground/10 data-[state=open]:bg-muted-foreground/10"
                   >
-                    <TextInitial className="h-4 w-4 shrink-0" />
+                    <TextInitial className="size-4 shrink-0" />
                   </div>
                 </DropdownMenuTrigger>
                 <DropdownMenuContent
@@ -236,9 +239,9 @@ export const Navbar = ({ isCollapsed, onResetWidth }: NavbarProps) => {
                   <button
                     type="button"
                     aria-label="Page options"
-                    className="h-fit w-fit cursor-pointer rounded-md p-[3px] text-muted-foreground transition-all hover:bg-muted-foreground/10 data-[state=open]:bg-muted-foreground/10"
+                    className="h-fit w-fit cursor-pointer rounded-md p-[7px] text-muted-foreground transition-all hover:bg-muted-foreground/10 data-[state=open]:bg-muted-foreground/10"
                   >
-                    <Ellipsis className="h-6 w-6 shrink-0" />
+                    <Ellipsis className="size-4 shrink-0" />
                   </button>
                 </DropdownMenuTrigger>
                 <DropdownMenuContent align="end">
@@ -248,7 +251,7 @@ export const Navbar = ({ isCollapsed, onResetWidth }: NavbarProps) => {
                   </DropdownMenuItem>
 
                   <DropdownMenuItem disabled={isExporting} onSelect={onExport}>
-                    <Download className="h-4 w-4 shrink-0" />
+                    <FileDown className="h-4 w-4 shrink-0" />
                     Export as JSON
                   </DropdownMenuItem>
 

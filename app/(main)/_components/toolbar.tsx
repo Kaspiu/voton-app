@@ -72,7 +72,7 @@ export const Toolbar = ({ initialData }: ToolbarProps) => {
     >
       <div
         className={cn(
-          "mb-2 flex w-fit items-center gap-2 opacity-0 transition-all group-hover:opacity-100 group-focus-within:opacity-100 max-[1025px]:flex-wrap max-[1025px]:opacity-100",
+          "mb-2 flex w-fit items-center gap-2 opacity-0 transition-all group-hover:opacity-100 group-focus-within:opacity-100 has-data-[state=open]:opacity-100 max-[1025px]:flex-wrap max-[1025px]:opacity-100",
           !!initialData.icon && "mb-4",
         )}
       >
@@ -112,10 +112,10 @@ export const Toolbar = ({ initialData }: ToolbarProps) => {
             onClick={onEmojiDelete}
             aria-label="Remove page icon"
             variant="outline"
-            size="icon"
-            className="cursor-pointer rounded-lg text-xs text-muted-foreground opacity-0 transition-all group-hover/icon:opacity-100 group-focus-within:opacity-100 max-[1025px]:opacity-100"
+            size="icon-sm"
+            className="cursor-pointer text-xs text-muted-foreground opacity-0 transition-all group-hover/icon:opacity-100 group-focus-within:opacity-100 max-[1025px]:opacity-100"
           >
-            <X className="h-4 w-4" />
+            <X className="size-4" />
           </Button>
         </div>
       )}
