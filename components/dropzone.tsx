@@ -97,7 +97,7 @@ export const ImageDropzone = ({
           />
         ) : (
           <div className="flex flex-col items-center justify-center gap-2">
-            <Upload className="h-6 w-6 text-primary" />
+            <Upload className="size-6 text-primary" />
             <div>
               <p className="text-sm font-semibold text-primary">
                 {isDragActive

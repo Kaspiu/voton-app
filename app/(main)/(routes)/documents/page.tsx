@@ -66,7 +66,7 @@ const DocumentsPage = () => {
           onClick={onCreate}
           variant="outline"
           size="lg"
-          className="cursor-pointer"
+          className="min-w-42 cursor-pointer"
         >
           <FilePlus />
           Create a page
@@ -75,7 +75,7 @@ const DocumentsPage = () => {
           onClick={onCreateFolder}
           variant="outline"
           size="lg"
-          className="cursor-pointer"
+          className="min-w-42 cursor-pointer"
         >
           <FolderPlus />
           Create a folder

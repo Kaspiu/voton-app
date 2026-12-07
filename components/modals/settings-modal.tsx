@@ -51,7 +51,7 @@ const SettingsItem = ({
           onClick={onAction}
           variant="outline"
           size="sm"
-          className="cursor-pointer text-xs text-muted-foreground"
+          className="min-w-16 cursor-pointer text-xs text-muted-foreground"
         >
           {buttonLabel}
         </Button>
@@ -106,7 +106,7 @@ export const SettingsModal = () => {
           <DialogTitle>Workspace settings</DialogTitle>
         </DialogHeader>
 
-        <h3 className="text-lg font-semibold leading-none">Preferences</h3>
+        <h3 className="text-base font-semibold leading-none">Preferences</h3>
         <div className="flex flex-col gap-4">
           <div className="flex items-center justify-between">
             <div className="flex flex-col gap-2 mr-12">
@@ -159,7 +159,7 @@ export const SettingsModal = () => {
 
         <Separator />
 
-        <h3 className="text-lg font-semibold leading-none">Data management</h3>
+        <h3 className="text-base font-semibold leading-none">Data management</h3>
         <p className="text-xs text-muted-foreground">
           Pages and folders are saved in this browser, without automatic sync.
         </p>
@@ -187,7 +187,7 @@ export const SettingsModal = () => {
 
         <Separator />
 
-        <div className="text-xs text-muted-foreground font-mono">v0.2.75</div>
+        <div className="text-xs text-muted-foreground font-mono">v0.2.76</div>
       </DialogContent>
     </Dialog>
   );

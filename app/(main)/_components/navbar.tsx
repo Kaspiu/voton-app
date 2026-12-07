@@ -7,8 +7,11 @@ import {
   Copy,
   Ellipsis,
   FileDown,
+  FolderTree,
   PanelLeftClose,
   PanelLeftOpen,
+  Pin,
+  PinOff,
   TextInitial,
   Trash,
   X,
@@ -26,6 +29,8 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { deletePage, duplicatePage, getPage } from "@/lib/database/documents";
 import { exportPage } from "@/lib/database/export-import";
+import { useMoveTo } from "@/hooks/use-move-to";
+import { usePinned } from "@/hooks/use-pinned";
 import { useSettings } from "@/hooks/use-settings";
 import { useWordCount } from "@/hooks/use-word-count";
 import { handleButtonKeyDown } from "@/lib/utils";
@@ -78,6 +83,9 @@ export const Navbar = ({ isCollapsed, onToggleSidebar }: NavbarProps) => {
   const documentId = params.documentId as string;
 
   const [title, setTitle] = useState<string | undefined>(undefined);
+  const [parentFolder, setParentFolder] = useState<string | undefined>(
+    undefined,
+  );
   const [createdAt, setCreatedAt] = useState<number>();
   const [updatedAt, setUpdatedAt] = useState<number>();
   const [isExporting, setIsExporting] = useState(false);
@@ -89,6 +97,16 @@ export const Navbar = ({ isCollapsed, onToggleSidebar }: NavbarProps) => {
   const wordCount = useWordCount((state) => state.wordCount);
   const characterCount = useWordCount((state) => state.characterCount);
   const clearLastPage = useSettings((state) => state.clearLastPage);
+  const onMoveToOpen = useMoveTo((state) => state.onOpen);
+  const isPinned = usePinned((state) =>
+    documentId ? !!state.pinned[documentId] : false,
+  );
+  const loadPinned = usePinned((state) => state.loadPinned);
+  const togglePin = usePinned((state) => state.togglePin);
+
+  useEffect(() => {
+    loadPinned();
+  }, [loadPinned]);
 
   // Keeps navbar metadata in sync with external document updates
   useEffect(() => {
@@ -98,6 +116,7 @@ export const Navbar = ({ isCollapsed, onToggleSidebar }: NavbarProps) => {
       const page = await getPage(documentId);
       if (page) {
         setTitle(page.title);
+        setParentFolder(page.parentFolder);
         setCreatedAt(page.createdAt);
         setUpdatedAt(page.updatedAt);
       }
@@ -108,6 +127,18 @@ export const Navbar = ({ isCollapsed, onToggleSidebar }: NavbarProps) => {
     window.addEventListener("item-changed", fetchPage);
     return () => window.removeEventListener("item-changed", fetchPage);
   }, [documentId]);
+
+  const onMoveTo = () => {
+    if (!documentId) return;
+
+    onMoveToOpen({ id: documentId, type: "page", parentId: parentFolder });
+  };
+
+  const onPin = () => {
+    if (!documentId) return;
+
+    togglePin(documentId);
+  };
 
   const onDuplicate = () => {
     if (!documentId) return;
@@ -175,7 +206,7 @@ export const Navbar = ({ isCollapsed, onToggleSidebar }: NavbarProps) => {
         {title === undefined ? (
           <Skeleton className="h-6 w-17" />
         ) : (
-          <span className="truncate text-lg font-medium text-muted-foreground">
+          <span className="truncate text-base font-medium text-muted-foreground">
             {title}
           </span>
         )}
@@ -246,19 +277,40 @@ export const Navbar = ({ isCollapsed, onToggleSidebar }: NavbarProps) => {
                 </DropdownMenuTrigger>
                 <DropdownMenuContent align="end">
                   <DropdownMenuItem onSelect={onDuplicate}>
-                    <Copy className="h-4 w-4 shrink-0" />
+                    <Copy className="size-4 shrink-0" />
                     Duplicate
                   </DropdownMenuItem>
 
                   <DropdownMenuItem disabled={isExporting} onSelect={onExport}>
-                    <FileDown className="h-4 w-4 shrink-0" />
+                    <FileDown className="size-4 shrink-0" />
                     Export as JSON
                   </DropdownMenuItem>
 
                   <DropdownMenuSeparator />
 
+                  <DropdownMenuItem onSelect={onMoveTo}>
+                    <FolderTree className="size-4 shrink-0" />
+                    Move to
+                  </DropdownMenuItem>
+
+                  <DropdownMenuItem onSelect={onPin}>
+                    {isPinned ? (
+                      <>
+                        <PinOff className="size-4 shrink-0" />
+                        Unpin
+                      </>
+                    ) : (
+                      <>
+                        <Pin className="size-4 shrink-0" />
+                        Pin to top
+                      </>
+                    )}
+                  </DropdownMenuItem>
+
+                  <DropdownMenuSeparator />
+
                   <DropdownMenuItem onSelect={onClose}>
-                    <X className="h-4 w-4 shrink-0" />
+                    <X className="size-4 shrink-0" />
                     Close
                   </DropdownMenuItem>
 
@@ -270,7 +322,7 @@ export const Navbar = ({ isCollapsed, onToggleSidebar }: NavbarProps) => {
                       variant="destructive"
                     >
                       <div className="flex items-center gap-2">
-                        <Trash className="h-4 w-4 shrink-0 text-destructive" />
+                        <Trash className="size-4 shrink-0 text-destructive" />
                         Delete
                       </div>
                     </DropdownMenuItem>

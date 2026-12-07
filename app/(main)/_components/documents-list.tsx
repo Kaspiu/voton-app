@@ -6,6 +6,7 @@ import { FileText, Folder as FolderIcon, FolderOpen } from "lucide-react";
 
 import { SidebarItem } from "@/components/sidebar-item";
 import { Skeleton } from "@/components/ui/skeleton";
+import { usePinned } from "@/hooks/use-pinned";
 import {
   getChildFolders,
   getChildPages,
@@ -48,34 +49,6 @@ const saveExpandedState = (id: string, isExpanded: boolean): void => {
   }
 };
 
-// Loads the pinned state of items from localStorage, returning an empty object on error.
-const loadPinnedState = (): Record<string, boolean> => {
-  try {
-    if (typeof window === "undefined") return {};
-    return JSON.parse(localStorage.getItem("sidebar-pinned-items") || "{}");
-  } catch (error) {
-    console.error("Failed to load pinned state:", error);
-    return {};
-  }
-};
-
-// Saves the pinned state of a specific item to localStorage.
-const savePinnedState = (id: string, isPinned: boolean): void => {
-  try {
-    const currentState = JSON.parse(
-      localStorage.getItem("sidebar-pinned-items") || "{}",
-    );
-    if (isPinned) {
-      currentState[id] = true;
-    } else {
-      delete currentState[id];
-    }
-    localStorage.setItem("sidebar-pinned-items", JSON.stringify(currentState));
-  } catch (error) {
-    console.error("Failed to save pinned state:", error);
-  }
-};
-
 interface DocumentsListProps {
   parentDocumentId?: string;
   expandLevel?: number;
@@ -97,8 +70,13 @@ export const DocumentsList = ({
     useState<Record<string, boolean>>(loadExpandedState);
   const [mountedFolders, setMountedFolders] =
     useState<Record<string, boolean>>(isExpanded);
-  const [pinned, setPinned] =
-    useState<Record<string, boolean>>(loadPinnedState);
+  const pinned = usePinned((state) => state.pinned);
+  const loadPinned = usePinned((state) => state.loadPinned);
+  const togglePin = usePinned((state) => state.togglePin);
+
+  useEffect(() => {
+    loadPinned();
+  }, [loadPinned]);
 
   // Also releases closing lists when a transition is skipped or interrupted.
   useEffect(() => {
@@ -129,15 +107,6 @@ export const DocumentsList = ({
     setIsExpanded((prev) => {
       const newValue = !prev[id];
       saveExpandedState(id, newValue);
-      return { ...prev, [id]: newValue };
-    });
-  };
-
-  // Toggles the pinned state of an item, persisting it to localStorage.
-  const onPin = (id: string) => {
-    setPinned((prev) => {
-      const newValue = !prev[id];
-      savePinnedState(id, newValue);
       return { ...prev, [id]: newValue };
     });
   };
@@ -216,14 +185,11 @@ export const DocumentsList = ({
     );
   }
 
-  // Pinning is only available and sorted at the root level.
-  const sortedDocuments =
-    expandLevel === 0
-      ? [
-          ...documents.filter((doc) => pinned[doc.id]),
-          ...documents.filter((doc) => !pinned[doc.id]),
-        ]
-      : documents;
+  // Pinned items stay in their current list (root or folder) and float to its top.
+  const sortedDocuments = [
+    ...documents.filter((doc) => pinned[doc.id]),
+    ...documents.filter((doc) => !pinned[doc.id]),
+  ];
 
   return (
     <>
@@ -256,8 +222,8 @@ export const DocumentsList = ({
             isActive={params.documentId === doc.id}
             isExpanded={isExpanded[doc.id]}
             expandLevel={expandLevel}
-            isPinned={expandLevel === 0 ? !!pinned[doc.id] : undefined}
-            onPin={expandLevel === 0 ? () => onPin(doc.id) : undefined}
+            isPinned={!!pinned[doc.id]}
+            onPin={() => togglePin(doc.id)}
             onClick={
               doc.type === "page"
                 ? () => onRedirect(doc.id)

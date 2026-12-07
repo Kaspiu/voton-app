@@ -73,7 +73,7 @@ export const ShortcutsModal = () => {
           <DialogTitle>Keyboard shortcuts</DialogTitle>
         </DialogHeader>
 
-        <h3 className="text-lg font-semibold leading-none">Workspace</h3>
+        <h3 className="text-base font-semibold leading-none">Workspace</h3>
         <div className="flex flex-col gap-4">
           <ShortcutItem
             title="Search pages"
@@ -94,7 +94,7 @@ export const ShortcutsModal = () => {
 
         <Separator />
 
-        <h3 className="text-lg font-semibold leading-none">View</h3>
+        <h3 className="text-base font-semibold leading-none">View</h3>
         <div className="flex flex-col gap-4">
           <ShortcutItem
             title="Toggle sidebar"

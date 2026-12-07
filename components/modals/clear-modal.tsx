@@ -24,7 +24,7 @@ export const ClearModal = ({ onClear }: ClearModalProps) => {
         <Button
           variant="destructive"
           size="sm"
-          className="cursor-pointer text-xs"
+          className="min-w-16 cursor-pointer text-xs"
         >
           Clear
         </Button>

@@ -306,12 +306,12 @@ export const SidebarItem = ({
               {type === "folder" && (
                 <>
                   <DropdownMenuItem onSelect={onCreatePage}>
-                    <FilePlus className="h-4 w-4 shrink-0" />
+                    <FilePlus className="size-4 shrink-0" />
                     New page
                   </DropdownMenuItem>
 
                   <DropdownMenuItem onSelect={onCreateFolder}>
-                    <FolderPlus className="h-4 w-4 shrink-0" />
+                    <FolderPlus className="size-4 shrink-0" />
                     New folder
                   </DropdownMenuItem>
 
@@ -320,13 +320,13 @@ export const SidebarItem = ({
               )}
 
               <DropdownMenuItem onSelect={enableInput}>
-                <TextCursorInput className="h-4 w-4 shrink-0" />
+                <TextCursorInput className="size-4 shrink-0" />
                 Rename
               </DropdownMenuItem>
 
               {type === "page" && (
                 <DropdownMenuItem onSelect={onDuplicate}>
-                  <Copy className="h-4 w-4 shrink-0" />
+                  <Copy className="size-4 shrink-0" />
                   Duplicate
                 </DropdownMenuItem>
               )}
@@ -334,7 +334,7 @@ export const SidebarItem = ({
               {type === "folder" && (
                 <DropdownMenuSub>
                   <DropdownMenuSubTrigger>
-                    <SwatchBook className="h-4 w-4 shrink-0" />
+                    <SwatchBook className="size-4 shrink-0" />
                     Colors
                   </DropdownMenuSubTrigger>
                   <DropdownMenuPortal>
@@ -411,7 +411,7 @@ export const SidebarItem = ({
                   onMoveToOpen({ id, type, parentId });
                 }}
               >
-                <FolderTree className="h-4 w-4 shrink-0" />
+                <FolderTree className="size-4 shrink-0" />
                 Move to
               </DropdownMenuItem>
 
@@ -419,12 +419,12 @@ export const SidebarItem = ({
                 <DropdownMenuItem onSelect={onPin}>
                   {isPinned ? (
                     <>
-                      <PinOff className="h-4 w-4 shrink-0" />
+                      <PinOff className="size-4 shrink-0" />
                       Unpin
                     </>
                   ) : (
                     <>
-                      <Pin className="h-4 w-4 shrink-0" />
+                      <Pin className="size-4 shrink-0" />
                       Pin to top
                     </>
                   )}
@@ -443,7 +443,7 @@ export const SidebarItem = ({
                   variant="destructive"
                 >
                   <div className="flex items-center gap-2">
-                    <Trash className="h-4 w-4 shrink-0 text-destructive" />
+                    <Trash className="size-4 shrink-0 text-destructive" />
                     Delete
                   </div>
                 </DropdownMenuItem>

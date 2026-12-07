@@ -44,7 +44,7 @@ export const CoverImage = ({ initialData }: CoverImageProps) => {
             size="sm"
             className="cursor-pointer text-xs text-muted-foreground dark:bg-[#292929] dark:hover:bg-[#303030]"
           >
-            <ImageUp className="h-4 w-4" />
+            <ImageUp className="size-4" />
             Change cover
           </Button>
           <Button
@@ -53,7 +53,7 @@ export const CoverImage = ({ initialData }: CoverImageProps) => {
             size="sm"
             className="cursor-pointer text-xs text-muted-foreground dark:bg-[#292929] dark:hover:bg-[#303030]"
           >
-            <X className="h-4 w-4" />
+            <X className="size-4" />
             Remove
           </Button>
         </div>

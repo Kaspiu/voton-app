@@ -83,7 +83,7 @@ export const Toolbar = ({ initialData }: ToolbarProps) => {
               size="sm"
               className="cursor-pointer text-xs text-muted-foreground"
             >
-              <SmilePlus className="h-4 w-4" />
+              <SmilePlus className="size-4" />
               Add icon
             </Button>
           </EmojiPickerPopover>
@@ -95,7 +95,7 @@ export const Toolbar = ({ initialData }: ToolbarProps) => {
             size="sm"
             className="cursor-pointer text-xs text-muted-foreground"
           >
-            <ImagePlus className="h-4 w-4" />
+            <ImagePlus className="size-4" />
             Add cover
           </Button>
         )}
@@ -127,7 +127,7 @@ export const Toolbar = ({ initialData }: ToolbarProps) => {
           onBlur={disableInput}
           onKeyDown={onEnterKeyDown}
           onChange={onChange}
-          className="flex h-15 max-lg:h-12 w-full items-center text-6xl max-lg:text-5xl font-bold text-[#3F3F3F] focus:outline-none dark:text-[#CFCFCF]"
+          className="flex h-19 max-lg:h-16 -my-2 w-full items-center bg-transparent text-6xl max-lg:text-5xl font-bold text-[#3F3F3F] focus:outline-none dark:text-[#CFCFCF]"
         />
       ) : (
         <div
