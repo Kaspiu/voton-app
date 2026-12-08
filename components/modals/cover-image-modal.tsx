@@ -26,7 +26,7 @@ export const CoverImageModal = ({ initialData }: CoverImageModalProps) => {
 
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
-      <DialogContent closeClassName="top-6 right-6">
+      <DialogContent>
         <DialogHeader>
           <DialogTitle>Select a cover</DialogTitle>
         </DialogHeader>

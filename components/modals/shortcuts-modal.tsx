@@ -68,7 +68,7 @@ export const ShortcutsModal = () => {
 
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
-      <DialogContent closeClassName="top-6 right-6">
+      <DialogContent>
         <DialogHeader className="border-b pb-4">
           <DialogTitle>Keyboard shortcuts</DialogTitle>
         </DialogHeader>

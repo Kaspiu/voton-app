@@ -1,6 +1,8 @@
 "use client";
 
+import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { SiGithub } from "@icons-pack/react-simple-icons";
 import { toast } from "sonner";
 
 import { ModeToggle } from "@/components/mode-toggle";
@@ -101,7 +103,7 @@ export const SettingsModal = () => {
 
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
-      <DialogContent closeClassName="top-6 right-6">
+      <DialogContent>
         <DialogHeader className="border-b pb-4">
           <DialogTitle>Workspace settings</DialogTitle>
         </DialogHeader>
@@ -159,7 +161,9 @@ export const SettingsModal = () => {
 
         <Separator />
 
-        <h3 className="text-base font-semibold leading-none">Data management</h3>
+        <h3 className="text-base font-semibold leading-none">
+          Data management
+        </h3>
         <p className="text-xs text-muted-foreground">
           Pages and folders are saved in this browser, without automatic sync.
         </p>
@@ -187,7 +191,19 @@ export const SettingsModal = () => {
 
         <Separator />
 
-        <div className="text-xs text-muted-foreground font-mono">v0.2.76</div>
+        <div className="flex items-center justify-between text-xs font-mono text-muted-foreground">
+          <span>v0.2.77</span>
+          <Link
+            href="https://github.com/Kaspiu/voton-app"
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="View Voton on GitHub"
+            className="inline-flex items-center gap-1.5 transition-all hover:text-primary"
+          >
+            <SiGithub className="size-3 shrink-0" aria-hidden="true" />
+            <span>GitHub</span>
+          </Link>
+        </div>
       </DialogContent>
     </Dialog>
   );
