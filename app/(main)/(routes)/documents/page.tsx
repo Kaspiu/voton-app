@@ -61,7 +61,7 @@ const DocumentsPage = () => {
       <h1 className="text-2xl font-bold">Welcome to Voton!</h1>
       <h3 className="text-lg font-medium">What&apos;s on your mind today?</h3>
 
-      <div className="my-4 flex flex-wrap items-start justify-center gap-4 px-4">
+      <div className="my-4 flex flex-wrap items-center justify-center gap-4 px-4 max-sm:flex-col">
         <Button
           onClick={onCreate}
           variant="outline"
@@ -82,7 +82,7 @@ const DocumentsPage = () => {
         </Button>
       </div>
 
-      <div className="pointer-events-none flex select-none flex-wrap items-center justify-center gap-2 px-4 text-xs font-medium text-muted-foreground">
+      <div className="pointer-events-none flex select-none flex-wrap items-center justify-center gap-2 px-4 text-xs font-medium text-muted-foreground max-sm:flex-col">
         <span>Show all shortcuts</span>
         <div className="flex items-center gap-1">
           <kbd className="flex items-center rounded-sm border bg-secondary px-2 font-mono">

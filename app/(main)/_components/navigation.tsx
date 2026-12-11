@@ -4,7 +4,6 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { useParams, usePathname, useRouter } from "next/navigation";
 import Link from "next/link";
 import {
-  ChevronRight,
   FilePlus,
   FolderPlus,
   Keyboard,
@@ -65,48 +64,8 @@ const Navigation = () => {
   const createMenuRef = useRef<HTMLDetailsElement>(null);
   const isFocusCollapsed = useRef(false);
 
-  const [scrollElement, setScrollElement] = useState<HTMLDivElement | null>(
-    null,
-  );
-  const [contentElement, setContentElement] = useState<HTMLDivElement | null>(
-    null,
-  );
   const [isResetting, setIsResetting] = useState(false);
   const [isDocumentFound, setIsDocumentFound] = useState(true);
-  const [scrollFade, setScrollFade] = useState({ top: false, bottom: false });
-
-  // Updates top and bottom scroll fade visibility as the list scrolls or resizes.
-  useEffect(() => {
-    if (!scrollElement || !contentElement) return;
-
-    const updateScrollFade = () => {
-      const hasOverflow =
-        scrollElement.clientHeight > 0 &&
-        scrollElement.clientWidth > 0 &&
-        scrollElement.scrollHeight > scrollElement.clientHeight + 1;
-      const top = hasOverflow && scrollElement.scrollTop > 1;
-      const bottom =
-        hasOverflow &&
-        scrollElement.scrollTop + scrollElement.clientHeight <
-          scrollElement.scrollHeight - 1;
-
-      setScrollFade((prev) =>
-        prev.top === top && prev.bottom === bottom ? prev : { top, bottom },
-      );
-    };
-
-    const resizeObserver = new ResizeObserver(updateScrollFade);
-    resizeObserver.observe(scrollElement);
-    resizeObserver.observe(contentElement);
-    scrollElement.addEventListener("scroll", updateScrollFade, {
-      passive: true,
-    });
-
-    return () => {
-      resizeObserver.disconnect();
-      scrollElement.removeEventListener("scroll", updateScrollFade);
-    };
-  }, [scrollElement, contentElement]);
 
   // Mobile navigation overlays the workspace; only desktop navigation offsets the navbar.
   const applySidebarStyles = useCallback(
@@ -364,12 +323,8 @@ const Navigation = () => {
               className="group [interpolate-size:allow-keywords] [&::details-content]:h-0 [&::details-content]:overflow-hidden [&::details-content]:transition-all [&::details-content]:[transition-behavior:allow-discrete] open:[&::details-content]:h-auto"
             >
               <summary className="mx-1 flex h-8 cursor-pointer list-none items-center rounded-sm py-1 text-sm font-medium transition-all hover:bg-muted-foreground/10 group-open:bg-muted-foreground/10">
-                <Plus className="ml-3.5 mr-2 size-4 shrink-0" />
+                <Plus className="ml-3.5 mr-2 size-4 shrink-0 transition-all group-open:rotate-45" />
                 <span className="mr-2 truncate">Create</span>
-                <ChevronRight
-                  className="ml-auto mr-[15px] size-4 shrink-0 transition-all group-open:rotate-90"
-                  aria-hidden="true"
-                />
               </summary>
               <SidebarItem
                 onClick={onCreatePage}
@@ -384,36 +339,18 @@ const Navigation = () => {
             </details>
           </div>
 
-          <div className="relative min-h-0 flex-1">
-            <div
-              aria-hidden="true"
-              className={cn(
-                "pointer-events-none absolute top-0 left-0 right-0 z-10 h-6 bg-gradient-to-b from-secondary to-transparent transition-all",
-                scrollFade.top ? "opacity-100" : "opacity-0",
-              )}
-            />
-
-            <ScrollArea
-              type="scroll"
-              viewportRef={setScrollElement}
-              className="h-full"
-            >
-              <div ref={setContentElement} className="py-2">
-                <p className="mb-2 pl-4.5 pr-3 text-sm font-semibold text-muted-foreground/50">
-                  Workspace
-                </p>
-                <DocumentsList />
-              </div>
-            </ScrollArea>
-
-            <div
-              aria-hidden="true"
-              className={cn(
-                "pointer-events-none absolute bottom-0 left-0 right-0 z-10 h-6 bg-gradient-to-t from-secondary to-transparent transition-all",
-                scrollFade.bottom ? "opacity-100" : "opacity-0",
-              )}
-            />
-          </div>
+          <ScrollArea
+            type="scroll"
+            className="min-h-0 flex-1"
+            viewportClassName="scroll-fade scroll-fade-6 [--scroll-fade-reveal:2rem]"
+          >
+            <div className="py-2">
+              <p className="mb-2 pl-4.5 pr-3 text-sm font-semibold text-muted-foreground/50">
+                Workspace
+              </p>
+              <DocumentsList />
+            </div>
+          </ScrollArea>
 
           <div className="pt-2 pb-3">
             <SidebarItem
