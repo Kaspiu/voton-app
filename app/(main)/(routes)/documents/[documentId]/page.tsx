@@ -58,7 +58,7 @@ const DocumentIdPageContent = () => {
     <div className="pb-40">
       <CoverImage initialData={page} />
       <Toolbar initialData={page} />
-      <Editor onChange={saveToDatabase} initialData={page.content} />
+      <Editor key={page.id} onChange={saveToDatabase} initialData={page.content} />
       <CoverImageModal initialData={page} />
     </div>
   );

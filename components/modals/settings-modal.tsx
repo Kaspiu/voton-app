@@ -64,8 +64,10 @@ const SettingsItem = ({
 
 export const SettingsModal = () => {
   const router = useRouter();
-  const { isOpen, onClose, restoreLastPage, setRestoreLastPage } =
-    useSettings();
+  const isOpen = useSettings((state) => state.isOpen);
+  const onClose = useSettings((state) => state.onClose);
+  const restoreLastPage = useSettings((state) => state.restoreLastPage);
+  const setRestoreLastPage = useSettings((state) => state.setRestoreLastPage);
   const { isFocusMode, setFocusMode } = useFocusMode();
 
   // Triggers a data import, closes the modal on success, and shows a toast for each state.
@@ -192,7 +194,7 @@ export const SettingsModal = () => {
         <Separator />
 
         <div className="flex items-center justify-between text-xs font-mono text-muted-foreground">
-          <span>v0.2.77</span>
+          <span>v0.2.78</span>
           <Link
             href="https://github.com/Kaspiu/voton-app"
             target="_blank"

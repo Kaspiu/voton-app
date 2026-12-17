@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useMemo } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { useTheme } from "next-themes";
 
 import type { PartialBlock } from "@blocknote/core";
@@ -80,36 +80,37 @@ interface EditorProps {
 export default function Editor({ onChange, initialData }: EditorProps) {
   const { resolvedTheme } = useTheme();
   const isCollapsed = useSidebar((state) => state.isCollapsed);
-  const { setWordCount, setCharacterCount } = useWordCount();
+  const setWordCount = useWordCount((state) => state.setWordCount);
+  const setCharacterCount = useWordCount((state) => state.setCharacterCount);
 
-  // Parses initialData as BlockNote JSON blocks, or returns undefined if absent or Markdown.
-  const initialContent = useMemo(() => {
-    if (!initialData) return undefined;
+  // Parses initialData once on mount as BlockNote JSON blocks, or keeps raw Markdown for fallback loading.
+  const [initialContent] = useState<{
+    blocks?: PartialBlock[];
+    markdown?: string;
+  }>(() => {
+    if (!initialData) return {};
     try {
-      return JSON.parse(initialData) as PartialBlock[];
+      return { blocks: JSON.parse(initialData) as PartialBlock[] };
     } catch {
-      return undefined;
+      return { markdown: initialData };
     }
-  }, [initialData]);
+  });
 
   const editor = useCreateBlockNote({
     schema,
-    initialContent,
+    initialContent: initialContent.blocks,
     disableExtensions: ["dropFile"],
     uploadFile: handleUpload,
   });
 
   // If initialData exists but could not be parsed as JSON, treat it as Markdown.
   useEffect(() => {
-    if (!initialData || initialContent) return;
+    const markdown = initialContent.markdown;
+    if (!markdown) return;
 
-    async function loadMarkdownContent() {
-      const blocks = await editor.tryParseMarkdownToBlocks(initialData!);
-      editor.replaceBlocks(editor.document, blocks);
-    }
-
-    loadMarkdownContent();
-  }, [editor, initialData, initialContent]);
+    const blocks = editor.tryParseMarkdownToBlocks(markdown);
+    editor.replaceBlocks(editor.document, blocks);
+  }, [editor, initialContent.markdown]);
 
   // Count words and characters across all blocks (including table cells).
   const updateCounts = useCallback(() => {
